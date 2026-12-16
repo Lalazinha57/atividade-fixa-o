@@ -210,4 +210,170 @@ console.log(simularBackupNuvem(jogosIniciais.length))
 
 // Escreva a resolução da Parte B abaixo:
 
+ // Selecionar elementos HTML
+const listaJogos = document.getElementById('lista-jogos');
+const totalJogos = document.getElementById('total-jogos');
+const totalHoras = document.getElementById('total-horas');
+const mediaNotasElement = document.getElementById('media-notas');
 
+
+// 1. Carregar dados do localStorage
+let biblioteca = JSON.parse(localStorage.getItem('gamevault_jogos')) || [...jogosIniciais];
+
+
+// 2. Função para renderizar a biblioteca
+function renderizarBiblioteca(lista) {
+
+    // Limpar a lista
+    listaJogos.innerHTML = '';
+
+    // Percorrer os jogos
+    lista.forEach((jogo) => {
+
+        // Criar elemento li
+        const item = document.createElement('li');
+
+        item.classList.add('jogo-item');
+
+        // Definir classe da nota
+        let classeNota = '';
+
+        if (jogo.nota >= 8) {
+            classeNota = 'alta';
+        } else if (jogo.nota < 6) {
+            classeNota = 'baixa';
+        }
+
+        // Inserir informações
+        item.innerHTML = `
+            <h3>${jogo.titulo}</h3>
+            <p>Gênero: ${jogo.genero}</p>
+            <p>Horas jogadas: ${jogo.horas}</p>
+            <span class="nota ${classeNota}">
+                ${jogo.nota}
+            </span>
+        `;
+
+        // Adicionar na lista
+        listaJogos.appendChild(item);
+
+    });
+
+
+    // 3. Atualizar total de jogos
+    totalJogos.textContent = lista.length;
+
+
+    // 4. Somar horas jogadas
+    const somaHoras = lista.reduce((total, jogo) => {
+        return total + jogo.horas;
+    }, 0);
+
+    totalHoras.textContent = somaHoras;
+
+
+    // 5. Calcular média das notas
+    const mediaNotas = lista.length > 0
+        ? lista.reduce((total, jogo) => {
+            return total + jogo.nota;
+        }, 0) / lista.length
+        : 0;
+
+    mediaNotasElement.textContent = mediaNotas.toFixed(1);
+
+}
+
+
+// 6. Executar ao iniciar a página
+renderizarBiblioteca(biblioteca);
+
+
+// Selecionar elementos do formulário
+const formJogo = document.getElementById('form-jogo');
+
+const inputTitulo = document.getElementById('input-titulo');
+const inputGenero = document.getElementById('input-genero');
+const inputHoras = document.getElementById('input-horas');
+const inputNota = document.getElementById('input-nota');
+
+const mensagemForm = document.getElementById('mensagem-form');
+
+
+// Escutar o envio do formulário
+formJogo.addEventListener('submit', (event) => {
+
+    // Impedir recarregamento da página
+    event.preventDefault();
+
+
+    // 1. Capturar os valores dos campos
+    const titulo = inputTitulo.value.trim();
+    const genero = inputGenero.value.trim();
+    const horas = Number(inputHoras.value);
+    const nota = Number(inputNota.value);
+
+
+    // 2. Validar os campos
+    if (
+        titulo === '' ||
+        genero === '' ||
+        inputHoras.value === '' ||
+        inputNota.value === '' ||
+        horas < 0 ||
+        nota < 0 ||
+        nota > 10
+    ) {
+
+        mensagemForm.textContent = 'Preencha os campos corretamente!';
+        mensagemForm.className = 'erro';
+
+        return;
+    }
+
+
+    // 3. Criar novo objeto
+    const novoJogo = {
+        titulo: titulo,
+        genero: genero,
+        horas: horas,
+        nota: nota
+    };
+
+
+    // 4. Adicionar o jogo à biblioteca
+    biblioteca.push(novoJogo);
+
+
+    // 5. Salvar no localStorage
+    localStorage.setItem(
+        'gamevault_jogos',
+        JSON.stringify(biblioteca)
+    );
+
+
+    // 6. Exibir mensagem de sucesso
+    mensagemForm.textContent = 'Jogo cadastrado com sucesso!';
+    mensagemForm.className = 'sucesso';
+
+
+    // 7. Limpar formulário
+    formJogo.reset();
+
+
+    // 8. Atualizar a biblioteca na tela
+    renderizarBiblioteca(biblioteca);
+
+});
+
+
+const inputBusca = document.querySelector("#input-busca");
+
+inputBusca.addEventListener("input", (evento) => {
+    const textoDigitado = evento.target.value.toLowerCase();
+
+    const jogosFiltrados = bibliotecaJogos.filter((jogo) =>
+        jogo.titulo.toLowerCase().includes(textoDigitado)
+    );
+
+    renderizarBiblioteca(jogosFiltrados);
+});

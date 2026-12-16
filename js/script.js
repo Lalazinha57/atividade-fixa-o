@@ -368,12 +368,12 @@ formJogo.addEventListener('submit', (event) => {
 
 const inputBusca = document.querySelector("#input-busca");
 
-inputBusca.addEventListener("input", (evento) => {
-    const textoDigitado = evento.target.value.toLowerCase();
+inputBusca.addEventListener("input", () => {
+    const textoDigitado = inputBusca.value.toLowerCase().trim();
 
-    const jogosFiltrados = bibliotecaJogos.filter((jogo) =>
-        jogo.titulo.toLowerCase().includes(textoDigitado)
-    );
+    const jogosFiltrados = biblioteca.filter((jogo) => {
+     return jogo.titulo.toLowerCase().includes(textoDigitado)
+});
 
     renderizarBiblioteca(jogosFiltrados);
 });

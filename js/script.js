@@ -376,4 +376,4 @@ inputBusca.addEventListener("input", () => {
 });
 
     renderizarBiblioteca(jogosFiltrados);
-});
+})
